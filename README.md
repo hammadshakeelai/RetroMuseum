@@ -1,49 +1,59 @@
-<p align="center"><a href="https://hammadshakeelai.github.io/RetroMuseum/"><img src="docs/banner.png" alt="RetroMuseum: operating systems you can boot in your browser" width="100%"></a></p>
+[![RetroMuseum — Step inside a working exhibit.](docs/spotlight/cover.png)](https://hammadshakeelai.github.io/RetroMuseum/)
 
-**Visit:** https://hammadshakeelai.github.io/RetroMuseum/
+![Astro · v86 · Digital preservation](docs/spotlight/badges.svg)
 
-RetroMuseum is a museum of operating systems you can boot in your browser. Each exhibit is a real operating system running in the [v86](https://github.com/copy/v86) PC emulator, with its story, its facts, and things to try.
+# RetroMuseum
 
-<p align="center"><img src="docs/screenshots/hall.png" alt="The RetroMuseum exhibit hall" width="100%"></p>
-<p align="center"><img src="docs/screenshots/exhibit.png" alt="KolibriOS running on its exhibit page" width="100%"></p>
+Open an exhibit card, read its historical notes and try the system in an emulator. A visit can start with Unix V7 and end in the very different desktop environments of FreeDOS and Haiku.
 
-## Visiting
+**[Enter the exhibit hall](https://hammadshakeelai.github.io/RetroMuseum/)** · [Local setup](#local-setup) · [Architecture](#architecture) · [Full guide](GUIDE.md)
 
-- **Exhibit hall:** one exhibit at a time, with **Previous** and **Next**, and every exhibit in a strip below, oldest first.
-- **All exhibits:** every exhibit, filtered by family: DOS; Windows; Unix, BSD & Linux; Independent; Boot-sector.
-- **An exhibit:** small open-source systems boot right on their page with **Boot it**, from disk images RetroMuseum hosts. The page says roughly how much they download. The others open on copy.sh, the v86 project's own site, with **Run it on copy.sh**.
+[![The exhibit hall with Unix V7 selected.](docs/spotlight/preview.png)](https://hammadshakeelai.github.io/RetroMuseum/)
 
-Every exhibit started to a working screen in RetroMuseum's screenshot check before it was added.
+_The exhibit hall with Unix V7 selected._
 
-## Copyrighted exhibits
+## Three stops through computing history
 
-Some exhibits are copyrighted software, shown for their history. They run on copy.sh, and RetroMuseum doesn't host or offer their disk images. If you hold rights to an exhibit and want it removed, [open a removal request](https://github.com/hammadshakeelai/RetroMuseum/issues/new?template=removal-request.yml).
+Start with **Unix V7** for a command-line environment. Compare the conventions in **FreeDOS**, then open **Haiku** to explore a graphical desktop. Check the download size on each card before booting.
 
-## Development
+[FreeDOS exhibit](src/content/exhibits/freedos.md) · [Haiku exhibit](src/content/exhibits/haiku.md)
 
-Requires Node 22.12 or newer.
+> The museum hosts selected open-source disk images. Other exhibits link to copy.sh. Distribution terms differ by system and are documented in [third-party notices](THIRD_PARTY_NOTICES.md).
 
-```bash
+## Local setup
+
+Node 22.12 or newer. The image step downloads the hosted disk collection.
+
+```sh
 npm install
-npm run images         # download the hosted disk images into public/images/
-npm run dev            # http://localhost:4321/RetroMuseum/
-npm test               # unit tests
-npm run typecheck
-npm run build && npm run test:e2e
+npm run images
+npm run dev
 ```
 
-### Adding an exhibit
+<details>
+<summary>Run a project check</summary>
 
-1. Create `src/content/exhibits/<slug>.md` from the exhibit's profile in v86's [`src/browser/main.js`](https://github.com/copy/v86/blob/master/src/browser/main.js). An exhibit is one of two kinds:
-   - **hosted**, for open-source systems with no snapshot and an image of at most 100 MB: a `diskImage` block (where to download it, its SHA-256, its license, and its source code) and a `v86` block with the image's file name;
-   - **on copy.sh**, for everything else: `copyShProfile` set to the profile's id.
+```sh
+npm test
+```
 
-   See an existing exhibit for the other fields.
-2. Write its story, facts, and things to try from the sources you list.
-3. Run `npm run images`, then `npm run screenshots -- --only=<slug> --write`. It starts the exhibit, saves its screenshot, and records how much it downloads. Check the screenshot before committing.
+</details>
 
-A weekly workflow checks that hosted images still download from their origins and load on the site, and that copy.sh still has each profile. It opens an issue if something breaks.
+## Architecture
 
-## License
+```mermaid
+flowchart LR
+    A["Exhibit catalog"] --> B["Exhibit card"] --> C["Image loader"] --> D["Emulator"]
+    B -->|External exhibit| E[copy.sh]
+    style B fill:#ffd175,color:#102032,stroke:#516172
+```
 
-MIT. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for v86, SeaBIOS, and the operating systems shown.
+| Follow the implementation | Source |
+|---|---|
+| Exhibit collection | [`src/content/exhibits`](src/content/exhibits) |
+| Disk downloads | [`src/emulator/downloads.ts`](src/emulator/downloads.ts) |
+| Machine state | [`src/emulator/machine.ts`](src/emulator/machine.ts) |
+
+---
+
+[Full technical guide](GUIDE.md) · [License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
